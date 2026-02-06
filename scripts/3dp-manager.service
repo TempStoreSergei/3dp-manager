@@ -1,0 +1,18 @@
+[Unit]
+Description=3DP-Manager Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/usr/local/3dp-manager
+ExecStart=/usr/local/3dp-manager/3dp-manager
+Restart=on-failure
+RestartSec=10s
+
+Environment="DB_PATH=/etc/3dp-manager/3dp.db"
+Environment="WEB_PATH=/usr/local/3dp-manager/web"
+Environment="PORT=3000"
+
+[Install]
+WantedBy=multi-user.target

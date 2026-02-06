@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3DP-Manager - Вход</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ant-design-vue@1.7.8/dist/antd.min.css">
+    <style>
+        body { margin: 0; padding: 0; background: #001529; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .login-card { width: 400px; }
+        .login-logo { text-align: center; margin-bottom: 24px; }
+        .login-logo h1 { color: #1890ff; font-size: 28px; margin: 0; }
+        .login-logo p { color: #888; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="login-card">
+            <a-card>
+                <div class="login-logo">
+                    <h1>3DP-Manager</h1>
+                    <p>Вход в панель управления</p>
+                </div>
+                <a-alert v-if="error" :message="error" type="error" show-icon style="margin-bottom: 16px" closable @close="error = ''"></a-alert>
+                <a-form :form="form" @submit.prevent="handleLogin">
+                    <a-form-item>
+                        <a-input v-model="login" size="large" placeholder="Логин" prefix-icon="user">
+                            <a-icon slot="prefix" type="user" />
+                        </a-input>
+                    </a-form-item>
+                    <a-form-item>
+                        <a-input-password v-model="password" size="large" placeholder="Пароль" @pressEnter="handleLogin">
+                            <a-icon slot="prefix" type="lock" />
+                        </a-input-password>
+                    </a-form-item>
+                    <a-form-item>
+                        <a-button type="primary" size="large" block :loading="loading" @click="handleLogin">
+                            Войти
+                        </a-button>
+                    </a-form-item>
+                </a-form>
+            </a-card>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ant-design-vue@1.7.8/dist/antd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
+    <script>
+        Vue.use(antd);
+        new Vue({
+            el: '#app',
+            delimiters: ['[[', ']]'],
+            data: function() {
+                return {
+                    login: '',
+                    password: '',
+                    loading: false,
+                    error: '',
+                    form: {}
+                };
+            },
+            created: function() {
+                if (localStorage.getItem('token')) {
+                    window.location.href = '/';
+                }
+            },
+            methods: {
+                handleLogin: function() {
+                    var self = this;
+                    if (!self.login || !self.password) {
+                        self.error = 'Введите логин и пароль';
+                        return;
+                    }
+                    self.loading = true;
+                    self.error = '';
+                    axios.post('/api/auth/login', {
+                        login: self.login,
+                        password: self.password
+                    }).then(function(resp) {
+                        localStorage.setItem('token', resp.data.access_token);
+                        window.location.href = '/';
+                    }).catch(function() {
+                        self.error = 'Неверный логин или пароль';
+                    }).finally(function() {
+                        self.loading = false;
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>
