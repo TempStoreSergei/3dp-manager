@@ -1,262 +1,436 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3DP-Manager</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ant-design-vue@1.7.8/dist/antd.min.css">
-    <style>
-        body { margin: 0; padding: 0; }
-        .logo { height: 32px; line-height: 32px; color: #fff; font-size: 18px; font-weight: bold; padding: 0 16px; }
-        .header-right { float: right; display: flex; align-items: center; gap: 12px; }
-        .content-area { padding: 24px; min-height: calc(100vh - 64px - 48px); }
-        .footer-area { text-align: center; padding: 12px; color: #888; font-size: 12px; }
-        .page-header { margin-bottom: 16px; }
-        /* Config links */
-        .config-link { word-break: break-all; font-size: 12px; background: #f5f5f5; padding: 4px 8px; border-radius: 4px; margin: 2px 0; }
-        /* Settings layout */
-        .settings-row { margin-bottom: 16px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="renderer" content="webkit">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="/assets/ant-design-vue/antd.min.css">
+  <link rel="stylesheet" href="/assets/css/custom.css">
+  <style>
+    [v-cloak] { display: none; }
+  </style>
+  <title>3DP-Manager</title>
 </head>
 <body>
-    <div id="app">
-        <a-layout style="min-height: 100vh">
-            <a-layout-sider v-model="collapsed" collapsible :trigger="null" theme="dark">
-                <div class="logo">
-                    <span v-if="!collapsed">3DP-Manager</span>
-                    <span v-else>3DP</span>
+<div id="message"></div>
+<a-layout id="app" v-cloak :class="themeSwitcher.currentTheme + ' index-page'">
+  <!-- Sidebar -->
+  <div class="ant-sidebar">
+    <a-layout-sider
+      :theme="themeSwitcher.currentTheme"
+      collapsible
+      :collapsed="sidebarCollapsed"
+      @collapse="onSidebarCollapse"
+      breakpoint="md">
+      <!-- Theme switch submenu -->
+      <a-menu :theme="themeSwitcher.currentTheme" mode="inline" selected-keys="">
+        <a-sub-menu key="theme">
+          <span slot="title">
+            <a-icon type="bulb" :theme="themeSwitcher.isDarkTheme ? 'filled' : 'outlined'"></a-icon>
+            <span>Тема</span>
+          </span>
+          <a-menu-item key="toggle-theme" class="ant-menu-theme-switch" id="change-theme" @mousedown="themeSwitcher.animationsOff()">
+            <span>Тёмная</span>
+            <a-switch :style="{ marginLeft: '4px' }" size="small" :default-checked="themeSwitcher.isDarkTheme"
+              @change="themeSwitcher.toggleTheme()"></a-switch>
+          </a-menu-item>
+        </a-sub-menu>
+      </a-menu>
+      <!-- Navigation menu -->
+      <a-menu :theme="themeSwitcher.currentTheme" mode="inline" :selected-keys="[currentPage]"
+        @click="({key}) => navigateTo(key)">
+        <a-menu-item key="subscriptions">
+          <a-icon type="user"></a-icon>
+          <span>Подписки</span>
+        </a-menu-item>
+        <a-menu-item key="domains">
+          <a-icon type="global"></a-icon>
+          <span>Домены</span>
+        </a-menu-item>
+        <a-menu-item key="tunnels">
+          <a-icon type="swap"></a-icon>
+          <span>Relay серверы</span>
+        </a-menu-item>
+        <a-menu-item key="settings">
+          <a-icon type="setting"></a-icon>
+          <span>Настройки</span>
+        </a-menu-item>
+        <a-menu-item key="logout">
+          <a-icon type="logout"></a-icon>
+          <span>Выход</span>
+        </a-menu-item>
+      </a-menu>
+    </a-layout-sider>
+    <!-- Mobile drawer -->
+    <a-drawer placement="left" :closable="false" @close="drawerVisible = false" :visible="drawerVisible"
+      :wrap-class-name="themeSwitcher.currentTheme" :wrap-style="{ padding: 0 }" :style="{ height: '100%' }">
+      <div class="drawer-handle" @click="drawerVisible = !drawerVisible" slot="handle">
+        <a-icon :type="drawerVisible ? 'close' : 'menu-fold'"></a-icon>
+      </div>
+      <a-menu :theme="themeSwitcher.currentTheme" mode="inline" selected-keys="">
+        <a-sub-menu key="theme-mobile">
+          <span slot="title">
+            <a-icon type="bulb" :theme="themeSwitcher.isDarkTheme ? 'filled' : 'outlined'"></a-icon>
+            <span>Тема</span>
+          </span>
+          <a-menu-item key="toggle-theme-m" class="ant-menu-theme-switch">
+            <span>Тёмная</span>
+            <a-switch :style="{ marginLeft: '4px' }" size="small" :default-checked="themeSwitcher.isDarkTheme"
+              @change="themeSwitcher.toggleTheme()"></a-switch>
+          </a-menu-item>
+        </a-sub-menu>
+      </a-menu>
+      <a-menu :theme="themeSwitcher.currentTheme" mode="inline" :selected-keys="[currentPage]"
+        @click="({key}) => navigateTo(key)">
+        <a-menu-item key="subscriptions">
+          <a-icon type="user"></a-icon>
+          <span>Подписки</span>
+        </a-menu-item>
+        <a-menu-item key="domains">
+          <a-icon type="global"></a-icon>
+          <span>Домены</span>
+        </a-menu-item>
+        <a-menu-item key="tunnels">
+          <a-icon type="swap"></a-icon>
+          <span>Relay серверы</span>
+        </a-menu-item>
+        <a-menu-item key="settings">
+          <a-icon type="setting"></a-icon>
+          <span>Настройки</span>
+        </a-menu-item>
+        <a-menu-item key="logout">
+          <a-icon type="logout"></a-icon>
+          <span>Выход</span>
+        </a-menu-item>
+      </a-menu>
+    </a-drawer>
+  </div>
+
+  <!-- Main Content -->
+  <a-layout id="content-layout">
+    <a-layout-content>
+      <a-spin :spinning="loading" :delay="200">
+        <transition name="list" appear>
+          <template>
+            <!-- SUBSCRIPTIONS PAGE -->
+            <div v-if="currentPage === 'subscriptions'" class="content-tabs">
+              <a-card hoverable>
+                <template #title>
+                  <a-space direction="horizontal">
+                    <span>Подписки</span>
+                    <a-tag color="green">[[ subscriptions.length ]]</a-tag>
+                  </a-space>
+                </template>
+                <template #extra>
+                  <a-space direction="horizontal" :size="8" style="width: auto;">
+                    <a-select v-model="selectedServer" style="min-width: 160px" size="small"
+                      :dropdown-class-name="themeSwitcher.currentTheme" @change="loadSubscriptions">
+                      <a-select-option value="main">Основной сервер</a-select-option>
+                      <a-select-option v-for="t in tunnels" :key="t.id" :value="'tunnel_' + t.id">
+                        [[ t.name ]] ([[ t.ip ]])
+                      </a-select-option>
+                    </a-select>
+                    <a-button type="primary" icon="plus" size="small" @click="showCreateSub = true">Создать</a-button>
+                    <a-button icon="reload" size="small" @click="loadSubscriptions"></a-button>
+                  </a-space>
+                </template>
+                <a-table :columns="subColumns" :data-source="subscriptions" :row-key="function(r) { return r.id; }"
+                  :loading="loading" :pagination="false" size="middle" bordered>
+                  <template slot="name" slot-scope="text, record">
+                    <a-tag color="green">[[ record.name ]]</a-tag>
+                  </template>
+                  <template slot="uuid" slot-scope="text, record">
+                    <span style="font-size: 12px; opacity: 0.75;">[[ record.uuid ]]</span>
+                  </template>
+                  <template slot="inbounds" slot-scope="text, record">
+                    <a-tag color="purple">[[ record.inbounds ? record.inbounds.length : 0 ]]</a-tag>
+                  </template>
+                  <template slot="action" slot-scope="text, record">
+                    <a-space direction="horizontal" :size="4" style="width: auto;">
+                      <a-tooltip title="Копировать ссылку">
+                        <a-button size="small" icon="copy" @click="copySubLink(record)" />
+                      </a-tooltip>
+                      <a-tooltip title="Открыть ссылку">
+                        <a-button size="small" icon="link" @click="openSubLink(record)" />
+                      </a-tooltip>
+                      <a-tooltip title="Конфиги">
+                        <a-button size="small" icon="code" @click="showConfigs(record)" />
+                      </a-tooltip>
+                      <a-popconfirm title="Удалить подписку?" @confirm="deleteSub(record.id)"
+                        :overlay-class-name="themeSwitcher.currentTheme">
+                        <a-button size="small" icon="delete" type="danger" />
+                      </a-popconfirm>
+                    </a-space>
+                  </template>
+                </a-table>
+              </a-card>
+
+              <!-- Create Subscription Modal -->
+              <a-modal v-model="showCreateSub" title="Новая подписка" @ok="createSubscription"
+                :confirm-loading="creating" :class="themeSwitcher.currentTheme">
+                <a-form-item label="Имя подписки">
+                  <a-input v-model="newSubName" placeholder="Введите имя" @pressEnter="createSubscription">
+                    <a-icon slot="prefix" type="user" />
+                  </a-input>
+                </a-form-item>
+              </a-modal>
+
+              <!-- Configs Modal -->
+              <a-modal v-model="showConfigsModal" title="Конфигурации" width="700px" :footer="null"
+                :class="themeSwitcher.currentTheme">
+                <div v-for="(link, idx) in currentConfigs" :key="idx" class="config-link">
+                  [[ link ]]
                 </div>
-                <a-menu theme="dark" mode="inline" :selected-keys="[currentPage]" @click="navigateTo">
-                    <a-menu-item key="subscriptions"><a-icon type="unordered-list" /><span>Подписки</span></a-menu-item>
-                    <a-menu-item key="domains"><a-icon type="global" /><span>Домены</span></a-menu-item>
-                    <a-menu-item key="tunnels"><a-icon type="swap" /><span>Перенаправление</span></a-menu-item>
-                    <a-menu-item key="settings"><a-icon type="setting" /><span>Настройки</span></a-menu-item>
-                </a-menu>
-            </a-layout-sider>
-            <a-layout>
-                <a-layout-header style="background: #fff; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;">
-                    <a-icon class="trigger" :type="collapsed ? 'menu-unfold' : 'menu-fold'" @click="collapsed = !collapsed" style="font-size: 18px; cursor: pointer;" />
-                    <div class="header-right">
-                        <a-button type="link" icon="question-circle" @click="showHelp = true">Помощь</a-button>
-                        <a-button type="link" icon="logout" @click="logout">Выход</a-button>
-                    </div>
-                </a-layout-header>
+                <a-empty v-if="currentConfigs.length === 0" description="Нет конфигов" />
+              </a-modal>
+            </div>
 
-                <a-layout-content class="content-area">
-                    <!-- SUBSCRIPTIONS PAGE -->
-                    <div v-if="currentPage === 'subscriptions'">
-                        <div class="page-header">
-                            <a-row type="flex" justify="space-between" align="middle">
-                                <h2>Подписки</h2>
-                                <a-space>
-                                    <a-select v-model="selectedServer" style="width: 200px" @change="loadSubscriptions">
-                                        <a-select-option value="main">Основной сервер</a-select-option>
-                                        <a-select-option v-for="t in tunnels" :key="t.id" :value="'tunnel_' + t.id">[[ t.name ]] ([[ t.ip ]])</a-select-option>
-                                    </a-select>
-                                    <a-button type="primary" icon="plus" @click="showCreateSub = true">Создать</a-button>
-                                    <a-button icon="reload" @click="loadSubscriptions">Обновить</a-button>
-                                </a-space>
-                            </a-row>
-                        </div>
-                        <a-table :columns="subColumns" :data-source="subscriptions" :row-key="function(r) { return r.id; }" :loading="loading" :pagination="false">
-                            <template slot="inbounds" slot-scope="text, record">
-                                [[ record.inbounds ? record.inbounds.length : 0 ]]
-                            </template>
-                            <template slot="action" slot-scope="text, record">
-                                <a-space>
-                                    <a-tooltip title="Копировать ссылку">
-                                        <a-button size="small" icon="copy" @click="copySubLink(record)" />
-                                    </a-tooltip>
-                                    <a-tooltip title="Открыть ссылку">
-                                        <a-button size="small" icon="link" @click="openSubLink(record)" />
-                                    </a-tooltip>
-                                    <a-tooltip title="Конфиги">
-                                        <a-button size="small" icon="code" @click="showConfigs(record)" />
-                                    </a-tooltip>
-                                    <a-popconfirm title="Удалить подписку?" @confirm="deleteSub(record.id)">
-                                        <a-button size="small" icon="delete" type="danger" />
-                                    </a-popconfirm>
-                                </a-space>
-                            </template>
-                        </a-table>
+            <!-- DOMAINS PAGE -->
+            <div v-else-if="currentPage === 'domains'" class="content-tabs">
+              <a-card hoverable>
+                <template #title>
+                  <a-space direction="horizontal">
+                    <span>Домены (SNI)</span>
+                    <a-tag color="green">[[ domainTotal ]]</a-tag>
+                  </a-space>
+                </template>
+                <template #extra>
+                  <a-space direction="horizontal" :size="8" style="width: auto;">
+                    <a-input v-model="newDomain" placeholder="Домен" size="small" style="width: 180px"
+                      @pressEnter="addDomain">
+                      <a-icon slot="prefix" type="global" />
+                    </a-input>
+                    <a-button type="primary" icon="plus" size="small" @click="addDomain">Добавить</a-button>
+                    <a-upload :before-upload="uploadDomains" :show-upload-list="false" accept=".txt">
+                      <a-button icon="upload" size="small">Из файла</a-button>
+                    </a-upload>
+                    <a-popconfirm title="Удалить ВСЕ домены?" @confirm="deleteAllDomains"
+                      :overlay-class-name="themeSwitcher.currentTheme">
+                      <a-button type="danger" icon="delete" size="small">Удалить все</a-button>
+                    </a-popconfirm>
+                  </a-space>
+                </template>
+                <a-table :columns="domainColumns" :data-source="domains" :row-key="function(r) { return r.id; }"
+                  :loading="loading" size="middle" bordered
+                  :pagination="{ current: domainPage, pageSize: domainLimit, total: domainTotal, onChange: onDomainPageChange, size: 'small' }">
+                  <template slot="name" slot-scope="text">
+                    <a-tag color="blue">[[ text ]]</a-tag>
+                  </template>
+                  <template slot="action" slot-scope="text, record">
+                    <a-popconfirm title="Удалить?" @confirm="deleteDomain(record.id)"
+                      :overlay-class-name="themeSwitcher.currentTheme">
+                      <a-button size="small" icon="delete" type="danger" />
+                    </a-popconfirm>
+                  </template>
+                </a-table>
+              </a-card>
+            </div>
 
-                        <!-- Create Subscription Modal -->
-                        <a-modal v-model="showCreateSub" title="Новая подписка" @ok="createSubscription" :confirm-loading="creating">
-                            <a-input v-model="newSubName" placeholder="Имя подписки" @pressEnter="createSubscription" />
-                        </a-modal>
+            <!-- TUNNELS PAGE -->
+            <div v-else-if="currentPage === 'tunnels'" class="content-tabs">
+              <a-card hoverable>
+                <template #title>
+                  <a-space direction="horizontal">
+                    <span>Relay серверы</span>
+                    <a-tag color="green">[[ tunnels.length ]]</a-tag>
+                  </a-space>
+                </template>
+                <template #extra>
+                  <a-button type="primary" icon="plus" size="small" @click="showCreateTunnel = true">Добавить</a-button>
+                </template>
+                <a-table :columns="tunnelColumns" :data-source="tunnels" :row-key="function(r) { return r.id; }"
+                  :loading="loading" :pagination="false" size="middle" bordered>
+                  <template slot="name" slot-scope="text">
+                    <a-tag color="green">[[ text ]]</a-tag>
+                  </template>
+                  <template slot="ip" slot-scope="text">
+                    <a-tag color="blue">[[ text ]]</a-tag>
+                  </template>
+                  <template slot="status" slot-scope="text, record">
+                    <a-tag :color="record.isInstalled ? 'green' : 'orange'">
+                      [[ record.isInstalled ? 'Активен' : 'Не настроен' ]]
+                    </a-tag>
+                  </template>
+                  <template slot="action" slot-scope="text, record">
+                    <a-space direction="horizontal" :size="4" style="width: auto;">
+                      <a-button size="small" icon="thunderbolt" type="primary" :loading="record._installing"
+                        @click="installTunnel(record)" :disabled="record.isInstalled">
+                        Установить
+                      </a-button>
+                      <a-popconfirm title="Удалить?" @confirm="deleteTunnel(record.id)"
+                        :overlay-class-name="themeSwitcher.currentTheme">
+                        <a-button size="small" icon="delete" type="danger" />
+                      </a-popconfirm>
+                    </a-space>
+                  </template>
+                </a-table>
+              </a-card>
 
-                        <!-- Configs Modal -->
-                        <a-modal v-model="showConfigsModal" title="Конфигурации" width="700px" :footer="null">
-                            <div v-for="(link, idx) in currentConfigs" :key="idx" class="config-link" style="margin-bottom: 4px;">
-                                [[ link ]]
-                            </div>
-                        </a-modal>
-                    </div>
+              <!-- Create Tunnel Modal -->
+              <a-modal v-model="showCreateTunnel" title="Новый relay сервер" @ok="createTunnel"
+                :confirm-loading="creating" :class="themeSwitcher.currentTheme">
+                <a-space direction="vertical" size="middle">
+                  <a-form-item label="Имя">
+                    <a-input v-model="newTunnel.name" placeholder="Имя сервера">
+                      <a-icon slot="prefix" type="desktop" />
+                    </a-input>
+                  </a-form-item>
+                  <a-form-item label="IP">
+                    <a-input v-model="newTunnel.ip" placeholder="IP адрес">
+                      <a-icon slot="prefix" type="global" />
+                    </a-input>
+                  </a-form-item>
+                  <a-form-item label="SSH порт">
+                    <a-input-number v-model="newTunnel.sshPort" :min="1" :max="65535" style="width: 100%" />
+                  </a-form-item>
+                  <a-form-item label="Имя пользователя">
+                    <a-input v-model="newTunnel.username" placeholder="root">
+                      <a-icon slot="prefix" type="user" />
+                    </a-input>
+                  </a-form-item>
+                  <a-form-item label="Пароль">
+                    <a-input-password v-model="newTunnel.password" placeholder="Пароль">
+                      <a-icon slot="prefix" type="lock" />
+                    </a-input-password>
+                  </a-form-item>
+                  <a-form-item label="Домен (опционально)">
+                    <a-input v-model="newTunnel.domain" placeholder="relay.example.com">
+                      <a-icon slot="prefix" type="link" />
+                    </a-input>
+                  </a-form-item>
+                </a-space>
+              </a-modal>
+            </div>
 
-                    <!-- DOMAINS PAGE -->
-                    <div v-if="currentPage === 'domains'">
-                        <div class="page-header">
-                            <a-row type="flex" justify="space-between" align="middle">
-                                <h2>Домены (SNI)</h2>
-                                <a-space>
-                                    <a-input v-model="newDomain" placeholder="Домен" style="width: 200px" @pressEnter="addDomain" />
-                                    <a-button type="primary" icon="plus" @click="addDomain">Добавить</a-button>
-                                    <a-upload :before-upload="uploadDomains" :show-upload-list="false" accept=".txt">
-                                        <a-button icon="upload">Из файла</a-button>
-                                    </a-upload>
-                                    <a-popconfirm title="Удалить ВСЕ домены?" @confirm="deleteAllDomains">
-                                        <a-button type="danger" icon="delete">Удалить все</a-button>
-                                    </a-popconfirm>
-                                </a-space>
-                            </a-row>
-                        </div>
-                        <a-table :columns="domainColumns" :data-source="domains" :row-key="function(r) { return r.id; }" :loading="loading"
-                                 :pagination="{ current: domainPage, pageSize: domainLimit, total: domainTotal, onChange: onDomainPageChange }">
-                            <template slot="action" slot-scope="text, record">
-                                <a-popconfirm title="Удалить?" @confirm="deleteDomain(record.id)">
-                                    <a-button size="small" icon="delete" type="danger" />
-                                </a-popconfirm>
-                            </template>
-                        </a-table>
-                    </div>
+            <!-- SETTINGS PAGE -->
+            <div v-else-if="currentPage === 'settings'" class="content-tabs">
+              <a-row :gutter="[16, 16]">
+                <a-col :sm="24" :lg="12">
+                  <a-card title="3x-ui Panel" hoverable>
+                    <template #extra>
+                      <a-tag v-if="settings.xui_host" color="green">[[ settings.xui_host ]]</a-tag>
+                    </template>
+                    <a-space direction="vertical" size="middle">
+                      <a-form-item label="URL панели">
+                        <a-input v-model="settings.xui_url" placeholder="https://your-server:port/path">
+                          <a-icon slot="prefix" type="link" />
+                        </a-input>
+                      </a-form-item>
+                      <a-form-item label="Логин">
+                        <a-input v-model="settings.xui_login" placeholder="admin">
+                          <a-icon slot="prefix" type="user" />
+                        </a-input>
+                      </a-form-item>
+                      <a-form-item label="Пароль">
+                        <a-input-password v-model="settings.xui_password" placeholder="Пароль">
+                          <a-icon slot="prefix" type="lock" />
+                        </a-input-password>
+                      </a-form-item>
+                      <a-space direction="horizontal" :size="8" style="width: auto;">
+                        <a-button type="primary" icon="save" @click="saveSettings" :loading="saving">Сохранить</a-button>
+                        <a-button icon="api" @click="checkConnection" :loading="checking">Проверить</a-button>
+                      </a-space>
+                    </a-space>
+                  </a-card>
+                </a-col>
+                <a-col :sm="24" :lg="12">
+                  <a-card hoverable>
+                    <template #title>
+                      <a-space direction="horizontal">
+                        <span>Ротация</span>
+                        <a-tag :color="settings.rotation_status === 'active' ? 'green' : 'orange'">
+                          [[ settings.rotation_status === 'active' ? 'Активна' : 'Остановлена' ]]
+                        </a-tag>
+                      </a-space>
+                    </template>
+                    <a-space direction="vertical" size="middle">
+                      <a-form-item label="Интервал (минуты)">
+                        <a-input-number v-model="rotationInterval" :min="10" style="width: 100%" />
+                      </a-form-item>
+                      <a-space direction="horizontal" :size="4" style="width: auto;">
+                        <a-button size="small" @click="rotationInterval = 1440">1 день</a-button>
+                        <a-button size="small" @click="rotationInterval = 4320">3 дня</a-button>
+                        <a-button size="small" @click="rotationInterval = 10080">1 неделя</a-button>
+                      </a-space>
+                      <div v-if="settings.last_rotation_timestamp && settings.last_rotation_timestamp !== '0'" style="font-size: 12px; opacity: 0.65;">
+                        Последняя ротация: [[ formatTimestamp(settings.last_rotation_timestamp) ]]
+                      </div>
+                      <a-space direction="horizontal" :size="8" style="width: auto;">
+                        <a-button type="primary" icon="save" @click="saveRotationSettings" :loading="saving">Сохранить</a-button>
+                        <a-button @click="toggleRotation" :icon="settings.rotation_status === 'active' ? 'pause-circle' : 'play-circle'">
+                          [[ settings.rotation_status === 'active' ? 'Пауза' : 'Запустить' ]]
+                        </a-button>
+                        <a-button type="dashed" @click="forceRotation" :loading="rotating" icon="thunderbolt">
+                          Генерировать
+                        </a-button>
+                      </a-space>
+                    </a-space>
+                  </a-card>
+                </a-col>
+                <a-col :sm="24" :lg="12">
+                  <a-card title="Профиль администратора" hoverable>
+                    <a-space direction="vertical" size="middle">
+                      <a-form-item label="Логин">
+                        <a-input v-model="adminLogin" placeholder="admin">
+                          <a-icon slot="prefix" type="user" />
+                        </a-input>
+                      </a-form-item>
+                      <a-form-item label="Новый пароль">
+                        <a-input-password v-model="adminPassword" placeholder="Оставьте пустым для пропуска">
+                          <a-icon slot="prefix" type="lock" />
+                        </a-input-password>
+                      </a-form-item>
+                      <a-button type="primary" icon="save" @click="updateProfile" :loading="updatingProfile">
+                        Обновить профиль
+                      </a-button>
+                    </a-space>
+                  </a-card>
+                </a-col>
+                <a-col :sm="24" :lg="12">
+                  <a-card title="О программе" hoverable>
+                    <a-space direction="vertical">
+                      <div>
+                        <a-tag color="green">3DP-Manager</a-tag>
+                        — менеджер инбаундов для 3x-ui
+                      </div>
+                      <div>
+                        <a-tag color="purple">Протоколы</a-tag>
+                        VLESS, VMess, Trojan, Shadowsocks
+                      </div>
+                      <div>
+                        <a-tag color="blue">Функции</a-tag>
+                        Ротация, Relay, Подписки
+                      </div>
+                    </a-space>
+                    <template #extra>
+                      <a href="https://github.com/denpiligrim/3dp-manager" target="_blank">
+                        <a-tag color="green">GitHub</a-tag>
+                      </a>
+                    </template>
+                  </a-card>
+                </a-col>
+                <a-col :sm="24" :lg="12" v-if="settings.xui_host">
+                  <a-card title="Информация о сервере" hoverable>
+                    <a-space direction="vertical">
+                      <div><strong>Хост:</strong> <a-tag color="green">[[ settings.xui_host ]]</a-tag></div>
+                      <div v-if="settings.xui_ip"><strong>IP:</strong> <a-tag color="blue">[[ settings.xui_ip ]]</a-tag></div>
+                      <div v-if="settings.xui_geo_country"><strong>Страна:</strong> <a-tag color="purple">[[ settings.xui_geo_flag ]] [[ settings.xui_geo_country ]]</a-tag></div>
+                    </a-space>
+                  </a-card>
+                </a-col>
+              </a-row>
+            </div>
+          </template>
+        </transition>
+      </a-spin>
+    </a-layout-content>
+  </a-layout>
+</a-layout>
 
-                    <!-- TUNNELS PAGE -->
-                    <div v-if="currentPage === 'tunnels'">
-                        <div class="page-header">
-                            <a-row type="flex" justify="space-between" align="middle">
-                                <h2>Перенаправление (Relay)</h2>
-                                <a-button type="primary" icon="plus" @click="showCreateTunnel = true">Добавить сервер</a-button>
-                            </a-row>
-                        </div>
-                        <a-table :columns="tunnelColumns" :data-source="tunnels" :row-key="function(r) { return r.id; }" :loading="loading" :pagination="false">
-                            <template slot="status" slot-scope="text, record">
-                                <a-tag :color="record.isInstalled ? 'green' : 'orange'">
-                                    [[ record.isInstalled ? 'Активен' : 'Не настроен' ]]
-                                </a-tag>
-                            </template>
-                            <template slot="action" slot-scope="text, record">
-                                <a-space>
-                                    <a-button size="small" icon="thunderbolt" :loading="record._installing" @click="installTunnel(record)" :disabled="record.isInstalled">
-                                        Установить
-                                    </a-button>
-                                    <a-popconfirm title="Удалить?" @confirm="deleteTunnel(record.id)">
-                                        <a-button size="small" icon="delete" type="danger" />
-                                    </a-popconfirm>
-                                </a-space>
-                            </template>
-                        </a-table>
-
-                        <!-- Create Tunnel Modal -->
-                        <a-modal v-model="showCreateTunnel" title="Новый relay сервер" @ok="createTunnel" :confirm-loading="creating">
-                            <a-form layout="vertical">
-                                <a-form-item label="Имя"><a-input v-model="newTunnel.name" /></a-form-item>
-                                <a-form-item label="IP"><a-input v-model="newTunnel.ip" /></a-form-item>
-                                <a-form-item label="SSH порт"><a-input-number v-model="newTunnel.sshPort" :min="1" :max="65535" style="width: 100%" /></a-form-item>
-                                <a-form-item label="Имя пользователя"><a-input v-model="newTunnel.username" /></a-form-item>
-                                <a-form-item label="Пароль"><a-input-password v-model="newTunnel.password" /></a-form-item>
-                                <a-form-item label="Домен (опционально)"><a-input v-model="newTunnel.domain" /></a-form-item>
-                            </a-form>
-                        </a-modal>
-                    </div>
-
-                    <!-- SETTINGS PAGE -->
-                    <div v-if="currentPage === 'settings'">
-                        <h2>Настройки</h2>
-                        <a-row :gutter="24">
-                            <a-col :span="12">
-                                <a-card title="3x-ui Panel" style="margin-bottom: 16px">
-                                    <a-form layout="vertical">
-                                        <a-form-item label="URL панели">
-                                            <a-input v-model="settings.xui_url" placeholder="https://your-server:port/path" />
-                                        </a-form-item>
-                                        <a-form-item label="Логин">
-                                            <a-input v-model="settings.xui_login" />
-                                        </a-form-item>
-                                        <a-form-item label="Пароль">
-                                            <a-input-password v-model="settings.xui_password" />
-                                        </a-form-item>
-                                        <a-space>
-                                            <a-button type="primary" @click="saveSettings" :loading="saving">Сохранить</a-button>
-                                            <a-button @click="checkConnection" :loading="checking">Проверить подключение</a-button>
-                                        </a-space>
-                                    </a-form>
-                                </a-card>
-
-                                <a-card title="Профиль администратора">
-                                    <a-form layout="vertical">
-                                        <a-form-item label="Логин">
-                                            <a-input v-model="adminLogin" />
-                                        </a-form-item>
-                                        <a-form-item label="Новый пароль (оставьте пустым для пропуска)">
-                                            <a-input-password v-model="adminPassword" />
-                                        </a-form-item>
-                                        <a-button type="primary" @click="updateProfile" :loading="updatingProfile">Обновить профиль</a-button>
-                                    </a-form>
-                                </a-card>
-                            </a-col>
-                            <a-col :span="12">
-                                <a-card title="Ротация" style="margin-bottom: 16px">
-                                    <a-form layout="vertical">
-                                        <a-form-item label="Интервал ротации (минуты)">
-                                            <a-input-number v-model="rotationInterval" :min="10" style="width: 100%" />
-                                        </a-form-item>
-                                        <a-space style="margin-bottom: 12px">
-                                            <a-button size="small" @click="rotationInterval = 1440">1 день</a-button>
-                                            <a-button size="small" @click="rotationInterval = 4320">3 дня</a-button>
-                                            <a-button size="small" @click="rotationInterval = 10080">1 неделя</a-button>
-                                        </a-space>
-                                        <div style="margin-bottom: 12px">
-                                            <a-tag :color="settings.rotation_status === 'active' ? 'green' : 'orange'">
-                                                [[ settings.rotation_status === 'active' ? 'Активна' : 'Остановлена' ]]
-                                            </a-tag>
-                                        </div>
-                                        <div v-if="settings.last_rotation_timestamp && settings.last_rotation_timestamp !== '0'" style="margin-bottom: 12px; color: #888; font-size: 12px;">
-                                            Последняя ротация: [[ formatTimestamp(settings.last_rotation_timestamp) ]]
-                                        </div>
-                                        <a-space>
-                                            <a-button type="primary" @click="saveRotationSettings" :loading="saving">Сохранить</a-button>
-                                            <a-button @click="toggleRotation">
-                                                [[ settings.rotation_status === 'active' ? 'Пауза' : 'Запустить' ]]
-                                            </a-button>
-                                            <a-button type="dashed" @click="forceRotation" :loading="rotating" icon="thunderbolt">
-                                                Генерировать сейчас
-                                            </a-button>
-                                        </a-space>
-                                    </a-form>
-                                </a-card>
-
-                                <a-card title="Информация о сервере" v-if="settings.xui_host">
-                                    <p><strong>Хост:</strong> [[ settings.xui_host ]]</p>
-                                    <p v-if="settings.xui_ip"><strong>IP:</strong> [[ settings.xui_ip ]]</p>
-                                    <p v-if="settings.xui_geo_country"><strong>Страна:</strong> [[ settings.xui_geo_flag ]] [[ settings.xui_geo_country ]]</p>
-                                </a-card>
-                            </a-col>
-                        </a-row>
-                    </div>
-                </a-layout-content>
-
-                <div class="footer-area">
-                    3DP-Manager &copy; 2024 | <a href="https://github.com/denpiligrim/3dp-manager" target="_blank">GitHub</a>
-                </div>
-            </a-layout>
-        </a-layout>
-
-        <!-- Help Modal -->
-        <a-modal v-model="showHelp" title="О программе" :footer="null" width="500px">
-            <p><strong>3DP-Manager</strong> — менеджер инбаундов для 3x-ui панели.</p>
-            <ul>
-                <li>Автоматическая ротация протоколов и доменов</li>
-                <li>Поддержка VLESS, VMess, Trojan, Shadowsocks</li>
-                <li>Единая ссылка подписки для всех конфигов</li>
-                <li>Relay серверы для перенаправления трафика</li>
-            </ul>
-            <p>Данные по умолчанию: <code>admin / admin</code></p>
-        </a-modal>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/ant-design-vue@1.7.8/dist/antd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
-    <script src="/assets/js/app.js"></script>
+<script src="/assets/vue/vue.min.js"></script>
+<script src="/assets/ant-design-vue/antd.min.js"></script>
+<script src="/assets/axios/axios.min.js"></script>
+<script src="/assets/js/app.js"></script>
 </body>
 </html>
