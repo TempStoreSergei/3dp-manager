@@ -57,6 +57,7 @@ func main() {
 	rotationCtrl := controller.NewRotationController()
 	tunnelsCtrl := controller.NewTunnelsController()
 	clientCtrl := controller.NewClientController()
+	statsCtrl := controller.NewStatsController()
 
 	authCtrl.RegisterRoutes(api)
 	settingsCtrl.RegisterRoutes(api)
@@ -64,6 +65,7 @@ func main() {
 	subsCtrl.RegisterRoutes(api)
 	rotationCtrl.RegisterRoutes(api)
 	tunnelsCtrl.RegisterRoutes(api)
+	statsCtrl.RegisterRoutes(api)
 	clientCtrl.RegisterRoutes(r)
 
 	c := cron.New()
