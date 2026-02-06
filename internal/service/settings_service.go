@@ -7,7 +7,6 @@ import (
 	"net"
 	"net/http"
 	"net/url"
-	"strings"
 
 	"github.com/TempStoreSergei/3dp-manager/internal/database"
 	"github.com/TempStoreSergei/3dp-manager/internal/model"
@@ -71,6 +70,7 @@ func (s *SettingsService) Save(data map[string]string) error {
 }
 
 func lookupGeoIP(ip string) map[string]interface{} {
+	// ip-api.com free tier only supports HTTP; paid plan supports HTTPS
 	resp, err := http.Get(fmt.Sprintf("http://ip-api.com/json/%s?fields=country", ip))
 	if err != nil {
 		return nil
@@ -103,15 +103,4 @@ func SaveSetting(key, value string) {
 		FirstOrCreate(&model.Setting{Key: key})
 }
 
-func lookupCountryFlag(country string) string {
-	country = strings.ToUpper(country)
-	flags := map[string]string{
-		"RU": "🇷🇺", "US": "🇺🇸", "DE": "🇩🇪", "NL": "🇳🇱", "FR": "🇫🇷",
-		"GB": "🇬🇧", "FI": "🇫🇮", "SE": "🇸🇪", "NO": "🇳🇴", "CA": "🇨🇦",
-		"JP": "🇯🇵", "SG": "🇸🇬", "AU": "🇦🇺", "KR": "🇰🇷", "IN": "🇮🇳",
-	}
-	if flag, ok := flags[country]; ok {
-		return flag
-	}
-	return "🌍"
-}
+

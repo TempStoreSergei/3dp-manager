@@ -2,7 +2,6 @@ package controller
 
 import (
 	"net/http"
-	"strconv"
 
 	"github.com/TempStoreSergei/3dp-manager/internal/service"
 	"github.com/gin-gonic/gin"
@@ -42,9 +41,4 @@ func (ctrl *RotationController) RotateAll(c *gin.Context) {
 
 func (ctrl *RotationController) GetRotationService() *service.RotationService {
 	return ctrl.rotationService
-}
-
-func ParseID(s string) (uint, error) {
-	id, err := strconv.ParseUint(s, 10, 32)
-	return uint(id), err
 }

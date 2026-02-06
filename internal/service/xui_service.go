@@ -20,6 +20,8 @@ type XUIService struct {
 
 func NewXUIService() *XUIService {
 	jar, _ := cookiejar.New(nil)
+	// InsecureSkipVerify is required because 3x-ui panels commonly use
+	// self-signed TLS certificates for their admin interface.
 	tr := &http.Transport{
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
 	}

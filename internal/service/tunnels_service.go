@@ -57,6 +57,8 @@ func (s *TunnelsService) InstallScript(id uint) (string, error) {
 }
 
 func executeSSHCommand(host string, port int, username, password, command string) (string, error) {
+	// InsecureIgnoreHostKey is used because users connect to their own managed
+	// servers where host keys are not pre-known. This is acceptable for this use case.
 	config := &ssh.ClientConfig{
 		User: username,
 		Auth: []ssh.AuthMethod{
