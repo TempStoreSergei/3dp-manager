@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="renderer" content="webkit">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="/assets/ant-design-vue/antd.min.css">
+  <link rel="stylesheet" href="/assets/css/custom.css">
+  <style>
+    [v-cloak] { display: none; }
+  </style>
+  <title>3DP-Manager - Вход</title>
+</head>
+<body>
+<div id="message"></div>
+<a-layout id="app" v-cloak :class="themeSwitcher.currentTheme + ' login-app'">
+  <transition name="list" appear>
+    <a-layout-content class="under min-h-0">
+      <div class="waves-header">
+        <div class="waves-inner-header"></div>
+        <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+          viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+          <defs>
+            <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+          </defs>
+          <g class="parallax">
+            <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(0, 135, 113, 0.08)" />
+            <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(0, 135, 113, 0.08)" />
+            <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(0, 135, 113, 0.08)" />
+            <use xlink:href="#gentle-wave" x="48" y="7" fill="#c7ebe2" />
+          </g>
+        </svg>
+      </div>
+      <a-row type="flex" justify="center" align="middle" class="h-100" style="overflow-y: auto; overflow-x: hidden;">
+        <a-col :xs="22" :sm="12" :md="10" :lg="8" :xl="6" :xxl="5" id="login" class="my-3rem">
+          <div class="setting-section">
+            <a-popover :overlay-class-name="themeSwitcher.currentTheme" title="Настройки"
+              placement="bottomRight" trigger="click">
+              <template slot="content">
+                <a-space direction="vertical" :size="10">
+                  <a-space direction="horizontal" size="small" id="change-theme" @mousedown="themeSwitcher.animationsOff()">
+                    <a-switch size="small" :default-checked="themeSwitcher.isDarkTheme" @change="themeSwitcher.toggleTheme()"></a-switch>
+                    <span>Тёмная тема</span>
+                  </a-space>
+                </a-space>
+              </template>
+              <a-button shape="circle" icon="setting"></a-button>
+            </a-popover>
+          </div>
+          <a-row type="flex" justify="center">
+            <a-col :style="{ width: '100%' }">
+              <h2 class="title headline zoom">
+                <span class="words-wrapper">
+                  <b class="is-visible">Добро пожаловать!</b>
+                  <b>3DP-Manager</b>
+                </span>
+              </h2>
+            </a-col>
+          </a-row>
+          <a-row type="flex" justify="center">
+            <a-col span="24">
+              <a-form @submit.prevent="login">
+                <a-space direction="vertical" size="middle">
+                  <a-form-item>
+                    <a-input autocomplete="username" name="username" v-model.trim="user.username"
+                      placeholder="Имя пользователя" autofocus>
+                      <a-icon slot="prefix" type="user" class="fs-1rem"></a-icon>
+                    </a-input>
+                  </a-form-item>
+                  <a-form-item>
+                    <a-input-password autocomplete="current-password" name="password" v-model.trim="user.password"
+                      placeholder="Пароль" @pressEnter="login">
+                      <a-icon slot="prefix" type="lock" class="fs-1rem"></a-icon>
+                    </a-input-password>
+                  </a-form-item>
+                  <a-form-item>
+                    <a-row justify="center" class="centered">
+                      <div class="wave-btn-bg h-50px mt-1rem"
+                        :style="spinning ? 'width: 52px' : 'display: inline-block'">
+                        <a-button class="ant-btn-primary-login" type="primary" :loading="spinning"
+                          :icon="spinning ? 'poweroff' : undefined" html-type="submit"
+                          @click="login">
+                          [[ spinning ? '' : 'Войти' ]]
+                        </a-button>
+                      </div>
+                    </a-row>
+                  </a-form-item>
+                </a-space>
+              </a-form>
+            </a-col>
+          </a-row>
+        </a-col>
+      </a-row>
+    </a-layout-content>
+  </transition>
+</a-layout>
+
+<script src="/assets/vue/vue.min.js"></script>
+<script src="/assets/ant-design-vue/antd.min.js"></script>
+<script src="/assets/axios/axios.min.js"></script>
+<script>
+  function createThemeSwitcher() {
+    var isDarkTheme = localStorage.getItem('dark-mode') === 'true';
+    var theme = isDarkTheme ? 'dark' : 'light';
+    document.querySelector('body').setAttribute('class', theme);
+    return {
+      isDarkTheme: isDarkTheme,
+      get currentTheme() { return this.isDarkTheme ? 'dark' : 'light'; },
+      animationsOff: function() {},
+      toggleTheme: function() {
+        this.isDarkTheme = !this.isDarkTheme;
+        localStorage.setItem('dark-mode', this.isDarkTheme);
+        document.querySelector('body').setAttribute('class', this.isDarkTheme ? 'dark' : 'light');
+        var msgEl = document.getElementById('message');
+        if (msgEl) msgEl.className = this.currentTheme;
+      }
+    };
+  }
+  var themeSwitcher = createThemeSwitcher();
+
+  var app = new Vue({
+    delimiters: ['[[', ']]'],
+    el: '#app',
+    data: {
+      themeSwitcher: themeSwitcher,
+      spinning: false,
+      user: { username: '', password: '' },
+      animationStarted: false
+    },
+    mounted: function() {
+      if (localStorage.getItem('token')) {
+        window.location.href = '/';
+        return;
+      }
+      var self = this;
+      this.$nextTick(function() {
+        if (!self.animationStarted) {
+          self.animationStarted = true;
+          self.initHeadline();
+        }
+      });
+      this.$message.config({ getContainer: function() { return document.getElementById('message'); } });
+      document.getElementById('message').className = themeSwitcher.currentTheme;
+    },
+    methods: {
+      login: function() {
+        var self = this;
+        if (!self.user.username || !self.user.password) {
+          self.$message.error('Введите логин и пароль');
+          return;
+        }
+        self.spinning = true;
+        axios.post('/api/auth/login', {
+          login: self.user.username,
+          password: self.user.password
+        }).then(function(resp) {
+          localStorage.setItem('token', resp.data.access_token);
+          window.location.href = '/';
+        }).catch(function() {
+          self.$message.error('Неверный логин или пароль');
+        }).finally(function() {
+          self.spinning = false;
+        });
+      },
+      initHeadline: function() {
+        var animationDelay = 2500;
+        var headlines = this.$el.querySelectorAll('.headline');
+        var self = this;
+        headlines.forEach(function(headline) {
+          var first = headline.querySelector('.is-visible');
+          if (!first) return;
+          setTimeout(function() { self.hideWord(first, animationDelay); }, animationDelay);
+        });
+      },
+      hideWord: function(word, delay) {
+        var nextWord = this.takeNext(word);
+        this.switchWord(word, nextWord);
+        var self = this;
+        setTimeout(function() { self.hideWord(nextWord, delay); }, delay);
+      },
+      takeNext: function(word) {
+        return word.nextElementSibling || word.parentElement.firstElementChild;
+      },
+      switchWord: function(oldWord, newWord) {
+        oldWord.classList.remove('is-visible');
+        oldWord.classList.add('is-hidden');
+        newWord.classList.remove('is-hidden');
+        newWord.classList.add('is-visible');
+      }
+    }
+  });
+</script>
+</body>
+</html>
