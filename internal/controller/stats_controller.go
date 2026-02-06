@@ -41,6 +41,7 @@ func (ctrl *StatsController) GetStats(c *gin.Context) {
 
 	settings := ctrl.settingsService.GetAll()
 
+	xuiURL, hasURL := settings["xui_url"]
 	c.JSON(http.StatusOK, gin.H{
 		"subscriptions":   subCount,
 		"domains":         domainCount,
@@ -54,6 +55,6 @@ func (ctrl *StatsController) GetStats(c *gin.Context) {
 		"xuiIP":           settings["xui_ip"],
 		"xuiGeoCountry":   settings["xui_geo_country"],
 		"xuiGeoFlag":      settings["xui_geo_flag"],
-		"xuiConfigured":   settings["xui_url"] != "",
+		"xuiConfigured":   hasURL && xuiURL != "",
 	})
 }

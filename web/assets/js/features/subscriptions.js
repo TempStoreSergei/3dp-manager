@@ -86,6 +86,16 @@ var subscriptionsFeature = {
         link += '/' + this.selectedServer.replace('tunnel_', '');
       }
       return link;
+    },
+    copyConfigLink: function(link) {
+      var self = this;
+      copyToClipboard(link).then(function(ok) {
+        if (ok) self.$message.success('Скопировано');
+      });
+    },
+    quickCreateSubscription: function() {
+      this.showCreateSub = true;
+      this.currentPage = 'subscriptions';
     }
   }
 };

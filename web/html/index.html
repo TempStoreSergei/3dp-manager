@@ -203,7 +203,7 @@
                 </template>
                 <a-empty v-else :image-style="{ height: '40px' }">
                   <template #description><span style="opacity: 0.65;">Нет подписок</span></template>
-                  <a-button type="primary" size="small" @click="showCreateSub = true; currentPage = 'subscriptions'">Создать</a-button>
+                  <a-button type="primary" size="small" @click="quickCreateSubscription">Создать</a-button>
                 </a-empty>
               </a-card>
             </a-col>
@@ -223,7 +223,7 @@
                 </template>
                 <a-empty v-else :image-style="{ height: '40px' }">
                   <template #description><span style="opacity: 0.65;">Нет relay серверов</span></template>
-                  <a-button type="primary" size="small" @click="showCreateTunnel = true; currentPage = 'tunnels'">Добавить</a-button>
+                  <a-button type="primary" size="small" @click="quickCreateTunnel">Добавить</a-button>
                 </a-empty>
               </a-card>
             </a-col>
@@ -299,7 +299,7 @@
               <div v-for="(link, idx) in currentConfigs" :key="idx" class="config-link">
                 <div class="config-link-header">
                   <a-tag color="blue" size="small">[[ link.split('://')[0] ]]</a-tag>
-                  <a-button size="small" type="link" icon="copy" @click="copyToClipboard(link).then(function(ok){if(ok)$message.success('Скопировано')})" />
+                  <a-button size="small" type="link" icon="copy" @click="copyConfigLink(link)" />
                 </div>
                 <div class="config-link-body">[[ link ]]</div>
               </div>

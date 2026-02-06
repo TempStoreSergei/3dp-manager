@@ -64,6 +64,10 @@ var tunnelsFeature = {
       }).catch(function() {
         self.$message.error('Ошибка удаления');
       });
+    },
+    quickCreateTunnel: function() {
+      this.showCreateTunnel = true;
+      this.currentPage = 'tunnels';
     }
   }
 };
