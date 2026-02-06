@@ -7,6 +7,7 @@
   <meta name="robots" content="noindex,nofollow">
   <link rel="stylesheet" href="/assets/ant-design-vue/antd.min.css">
   <link rel="stylesheet" href="/assets/css/custom.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.min.css">
   <style>[v-cloak] { display: none; }</style>
   <title>3DP-Manager</title>
 </head>
@@ -45,6 +46,10 @@
         <a-menu-item key="tunnels">
           <a-icon type="cloud-server"></a-icon>
           <span>Relay</span>
+        </a-menu-item>
+        <a-menu-item key="terminal">
+          <a-icon type="code"></a-icon>
+          <span>Терминал</span>
         </a-menu-item>
         <a-menu-item key="settings">
           <a-icon type="setting"></a-icon>
@@ -87,6 +92,7 @@
         <a-menu-item key="subscriptions"><a-icon type="team"></a-icon><span>Подписки</span></a-menu-item>
         <a-menu-item key="domains"><a-icon type="global"></a-icon><span>Домены</span></a-menu-item>
         <a-menu-item key="tunnels"><a-icon type="cloud-server"></a-icon><span>Relay</span></a-menu-item>
+        <a-menu-item key="terminal"><a-icon type="code"></a-icon><span>Терминал</span></a-menu-item>
         <a-menu-item key="settings"><a-icon type="setting"></a-icon><span>Настройки</span></a-menu-item>
       </a-menu>
       <a-menu :theme="themeSwitcher.currentTheme" mode="inline" selected-keys="">
@@ -400,6 +406,51 @@
           <div class="helper-text" style="margin-top: 12px;"><a-icon type="info-circle" /> После добавления нажмите «Установить» — скрипт настроит перенаправление портов через SSH.</div>
         </div>
 
+        <!-- ===================== TERMINAL ===================== -->
+        <div v-else-if="currentPage === 'terminal'" class="content-tabs">
+          <div class="page-title-bar">
+            <div class="page-title-left">
+              <h2 class="page-title">SSH Терминал</h2>
+              <a-tag :color="terminalConnected ? 'green' : 'orange'">[[ terminalConnected ? '● Подключён' : '○ Отключён' ]]</a-tag>
+            </div>
+            <div class="page-title-right">
+              <a-select v-model="terminalTunnelId" placeholder="Выберите сервер" style="min-width: 200px" size="small"
+                :dropdown-class-name="themeSwitcher.currentTheme">
+                <a-select-option v-for="t in tunnels" :key="t.id" :value="t.id">
+                  [[ t.name ]] ([[ t.ip ]])
+                </a-select-option>
+              </a-select>
+              <a-button type="primary" icon="link" size="small" @click="connectTerminal" :disabled="terminalConnected">Подключить</a-button>
+              <a-button icon="disconnect" size="small" @click="disconnectTerminal" :disabled="!terminalConnected" type="danger">Отключить</a-button>
+            </div>
+          </div>
+          <div class="terminal-container">
+            <div class="terminal-header">
+              <div class="terminal-header-left">
+                <div class="terminal-dots">
+                  <span class="terminal-dot terminal-dot-red"></span>
+                  <span class="terminal-dot terminal-dot-yellow"></span>
+                  <span class="terminal-dot terminal-dot-green"></span>
+                </div>
+                <span v-if="terminalConnected">ssh [[ tunnels.find(function(t) { return t.id === terminalTunnelId; }) ? tunnels.find(function(t) { return t.id === terminalTunnelId; }).ip : '' ]]</span>
+                <span v-else>Terminal</span>
+              </div>
+              <div class="terminal-header-right">
+                <span class="status-dot" :class="terminalConnected ? 'status-dot-green' : 'status-dot-orange'"></span>
+              </div>
+            </div>
+            <div class="terminal-body">
+              <div id="terminal-container" v-show="terminalConnected || terminalInstance"></div>
+              <div v-if="!terminalConnected && !terminalInstance" class="terminal-placeholder">
+                <a-icon type="code" />
+                <div>Выберите relay сервер и нажмите «Подключить»</div>
+                <div style="font-size: 12px; opacity: 0.5;">SSH подключение через WebSocket</div>
+              </div>
+            </div>
+          </div>
+          <div class="helper-text" style="margin-top: 12px;"><a-icon type="info-circle" /> Подключитесь к relay серверам через SSH прямо из браузера. Требуется добавить сервер на странице Relay.</div>
+        </div>
+
         <!-- ===================== SETTINGS ===================== -->
         <div v-else-if="currentPage === 'settings'" class="content-tabs">
           <div class="page-title-bar"><div class="page-title-left"><h2 class="page-title">Настройки</h2></div></div>
@@ -490,6 +541,10 @@
 <script src="/assets/js/features/domains.js"></script>
 <script src="/assets/js/features/tunnels.js"></script>
 <script src="/assets/js/features/settings.js"></script>
+<!-- xterm.js for SSH terminal -->
+<script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.min.js"></script>
+<script src="/assets/js/features/terminal.js"></script>
 <!-- FSD: app layer -->
 <script src="/assets/js/app.js"></script>
 </body>

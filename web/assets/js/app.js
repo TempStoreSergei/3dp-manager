@@ -19,7 +19,7 @@ new Vue({
       loading: false,
       creating: false
     };
-    var features = [dashboardFeature, subscriptionsFeature, domainsFeature, tunnelsFeature, settingsFeature];
+    var features = [dashboardFeature, subscriptionsFeature, domainsFeature, tunnelsFeature, settingsFeature, terminalFeature];
     for (var i = 0; i < features.length; i++) {
       var featureData = features[i].data();
       for (var key in featureData) {
@@ -49,11 +49,15 @@ new Vue({
     domainsFeature.methods,
     tunnelsFeature.methods,
     settingsFeature.methods,
+    terminalFeature.methods,
     {
       navigateTo: function(key) {
         if (key === 'logout') {
           this.logout();
           return;
+        }
+        if (this.currentPage === 'terminal' && key !== 'terminal') {
+          this.disconnectTerminal();
         }
         this.currentPage = key;
         this.drawerVisible = false;
@@ -62,6 +66,7 @@ new Vue({
         else if (key === 'domains') this.loadDomains();
         else if (key === 'tunnels') this.loadTunnels();
         else if (key === 'settings') this.loadSettings();
+        else if (key === 'terminal') this.loadTunnels();
       },
       onSidebarCollapse: function(collapsed, type) {
         if (type === 'clickTrigger') {

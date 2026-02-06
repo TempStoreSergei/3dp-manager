@@ -51,8 +51,9 @@ var subscriptionsFeature = {
         self.$message.success('Подписка удалена');
         self.loadSubscriptions();
         self.loadStats();
-      }).catch(function() {
-        self.$message.error('Ошибка удаления');
+      }).catch(function(err) {
+        var msg = err.response && err.response.data && err.response.data.error ? err.response.data.error : 'Ошибка удаления';
+        self.$message.error(msg);
       });
     },
     copySubLink: function(record) {

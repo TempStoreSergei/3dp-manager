@@ -40,8 +40,9 @@ var domainsFeature = {
         self.newDomain = '';
         self.loadDomains();
         self.loadStats();
-      }).catch(function() {
-        self.$message.error('Ошибка добавления');
+      }).catch(function(err) {
+        var msg = err.response && err.response.data && err.response.data.error ? err.response.data.error : 'Ошибка добавления';
+        self.$message.error(msg);
       });
     },
     uploadDomains: function(file) {

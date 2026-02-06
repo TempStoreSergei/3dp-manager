@@ -41,13 +41,23 @@ func isValidDomain(name string) bool {
 	return true
 }
 
-func (s *DomainsService) Create(name string) (*model.Domain, error) {
+// normalizeDomain trims, lowercases, and validates a domain name.
+// Returns the normalized name and an error if invalid.
+func normalizeDomain(name string) (string, error) {
 	name = strings.TrimSpace(strings.ToLower(name))
 	if name == "" {
-		return nil, fmt.Errorf("domain name cannot be empty")
+		return "", fmt.Errorf("domain name cannot be empty")
 	}
 	if !isValidDomain(name) {
-		return nil, fmt.Errorf("invalid domain format: %s", name)
+		return "", fmt.Errorf("invalid domain format: %s", name)
+	}
+	return name, nil
+}
+
+func (s *DomainsService) Create(name string) (*model.Domain, error) {
+	name, err := normalizeDomain(name)
+	if err != nil {
+		return nil, err
 	}
 
 	var existing model.Domain
@@ -103,12 +113,9 @@ func (s *DomainsService) CreateMany(names []string) (int, error) {
 	count := 0
 	seen := make(map[string]bool)
 
-	for _, name := range names {
-		name = strings.TrimSpace(strings.ToLower(name))
-		if name == "" || seen[name] {
-			continue
-		}
-		if !isValidDomain(name) {
+	for _, raw := range names {
+		name, err := normalizeDomain(raw)
+		if err != nil || seen[name] {
 			continue
 		}
 		seen[name] = true
