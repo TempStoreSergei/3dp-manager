@@ -32,7 +32,7 @@ func AuthRequired() gin.HandlerFunc {
 			c.Next()
 			return
 		}
-		if strings.HasPrefix(path, "/") && !strings.HasPrefix(path, "/api/") {
+		if strings.HasPrefix(path, "/") && !strings.HasPrefix(path, "/api/") && !strings.HasPrefix(path, "/ws/") {
 			c.Next()
 			return
 		}
@@ -44,6 +44,9 @@ func AuthRequired() gin.HandlerFunc {
 		}
 		if tokenString == "" {
 			tokenString, _ = c.Cookie("token")
+		}
+		if tokenString == "" {
+			tokenString = c.Query("token")
 		}
 
 		if tokenString == "" {

@@ -1,6 +1,9 @@
 package service
 
 import (
+	"fmt"
+	"strings"
+
 	"github.com/TempStoreSergei/3dp-manager/internal/database"
 	"github.com/TempStoreSergei/3dp-manager/internal/model"
 )
@@ -16,13 +19,44 @@ type PaginatedDomains struct {
 	Total int64          `json:"total"`
 }
 
+// isValidDomain validates that a string is a properly formatted domain name.
+func isValidDomain(name string) bool {
+	if len(name) == 0 || len(name) > 253 {
+		return false
+	}
+	parts := strings.Split(name, ".")
+	if len(parts) < 2 {
+		return false
+	}
+	for _, part := range parts {
+		if len(part) == 0 || len(part) > 63 {
+			return false
+		}
+		for i, c := range part {
+			if !((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || (c == '-' && i > 0 && i < len(part)-1)) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 func (s *DomainsService) Create(name string) (*model.Domain, error) {
-	domain := model.Domain{Name: name, IsEnabled: true}
+	name = strings.TrimSpace(strings.ToLower(name))
+	if name == "" {
+		return nil, fmt.Errorf("domain name cannot be empty")
+	}
+	if !isValidDomain(name) {
+		return nil, fmt.Errorf("invalid domain format: %s", name)
+	}
+
 	var existing model.Domain
 	result := database.DB.Where("name = ?", name).First(&existing)
 	if result.RowsAffected > 0 {
-		return &existing, nil
+		return nil, fmt.Errorf("domain already exists: %s", name)
 	}
+
+	domain := model.Domain{Name: name, IsEnabled: true}
 	if err := database.DB.Create(&domain).Error; err != nil {
 		return nil, err
 	}
@@ -70,7 +104,11 @@ func (s *DomainsService) CreateMany(names []string) (int, error) {
 	seen := make(map[string]bool)
 
 	for _, name := range names {
+		name = strings.TrimSpace(strings.ToLower(name))
 		if name == "" || seen[name] {
+			continue
+		}
+		if !isValidDomain(name) {
 			continue
 		}
 		seen[name] = true

@@ -3,6 +3,7 @@ package controller
 import (
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/TempStoreSergei/3dp-manager/internal/service"
 	"github.com/gin-gonic/gin"
@@ -70,7 +71,14 @@ func (ctrl *DomainsController) Create(c *gin.Context) {
 
 	domain, err := ctrl.domainsService.Create(body.Name)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		errMsg := err.Error()
+		if strings.Contains(errMsg, "already exists") {
+			c.JSON(http.StatusConflict, gin.H{"error": errMsg})
+		} else if strings.Contains(errMsg, "invalid domain") || strings.Contains(errMsg, "cannot be empty") {
+			c.JSON(http.StatusBadRequest, gin.H{"error": errMsg})
+		} else {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": errMsg})
+		}
 		return
 	}
 

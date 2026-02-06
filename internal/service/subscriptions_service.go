@@ -1,6 +1,8 @@
 package service
 
 import (
+	"fmt"
+
 	"github.com/TempStoreSergei/3dp-manager/internal/database"
 	"github.com/TempStoreSergei/3dp-manager/internal/model"
 	"github.com/google/uuid"
@@ -43,9 +45,28 @@ func (s *SubscriptionsService) Remove(id string) error {
 		return err
 	}
 
+	// Check if subscription has inbounds on the 3x-ui server
+	hasXuiInbounds := false
 	for _, inbound := range sub.Inbounds {
 		if inbound.XuiID > 0 {
-			_ = s.xuiService.DeleteInbound(inbound.XuiID)
+			hasXuiInbounds = true
+			break
+		}
+	}
+
+	if hasXuiInbounds {
+		// Verify 3x-ui server is reachable before attempting deletion
+		if err := s.xuiService.Login(); err != nil {
+			return fmt.Errorf("3x-ui server is unreachable — cannot delete subscription with active inbounds: %w", err)
+		}
+
+		// Delete inbounds from 3x-ui server; fail if any deletion fails
+		for _, inbound := range sub.Inbounds {
+			if inbound.XuiID > 0 {
+				if err := s.xuiService.DeleteInbound(inbound.XuiID); err != nil {
+					return fmt.Errorf("failed to delete inbound %d from 3x-ui: %w", inbound.XuiID, err)
+				}
+			}
 		}
 	}
 
